@@ -2,7 +2,9 @@
 
 # Codex Multi Launcher — Windows 11 Compatibility Fork
 
-Jcraft153 maintains this fork of JqyModi’s Codex Multi Launcher solely for Windows 11 compatibility. The suffix `-win.1` marks the first Windows revision of an upstream version.
+Jcraft153 maintains this fork of JqyModi’s Codex Multi Launcher solely for Windows 11 compatibility. 
+The suffix `-win.x` marks the Windows revision of an upstream version.
+I may release major updates if the original repo is not updated - this was only to temporarily create some fixes so I could use Modi's work :)
 
 Run multiple Codex / ChatGPT windows side by side on Windows 11. Each profile has its own account, API settings, model and conversation history.
 
