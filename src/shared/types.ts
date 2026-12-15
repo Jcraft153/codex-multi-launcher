@@ -302,11 +302,12 @@ export interface AppInfo {
   repositoryUrl: string;
   releasesUrl: string;
   issuesUrl: string;
-  sponsorUrl: string;
+  downloadsUrl: string;
   productPageUrl: string;
 }
 
 export interface UpdateCheckResult {
+  manualDownload?: boolean;
   status: "up_to_date" | "update_available" | "error";
   currentVersion: string;
   latestVersion: string | null;

@@ -1,5 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from "electron";
 import electronUpdater from "electron-updater";
+import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,17 +32,18 @@ import type { AnnouncementItem, AnnouncementLocale, AnnouncementPlatform, Announ
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const { autoUpdater } = electronUpdater;
+const REPOSITORY = "Jcraft153/codex-multi-launcher";
+const PROJECT_URL = "https://github.com/" + REPOSITORY;
 const APP_LINKS = {
-  authorUrl: "https://github.com/JqyModi",
-  repositoryUrl: "https://github.com/JqyModi/codex-multi-launcher",
-  releasesUrl: "https://github.com/JqyModi/codex-multi-launcher/releases/latest",
-  issuesUrl: "https://github.com/JqyModi/codex-multi-launcher/issues",
-  sponsorUrl: "https://github.com/sponsors/JqyModi",
-  productPageUrl: "https://jqymodi.github.io/codex-multi-launcher/"
+  authorUrl: "https://github.com/Jcraft153",
+  repositoryUrl: PROJECT_URL + "/tree/jcraft/win-upd",
+  releasesUrl: PROJECT_URL + "/releases/latest",
+  issuesUrl: PROJECT_URL + "/issues",
+  downloadsUrl: PROJECT_URL + "/releases",
+  productPageUrl: PROJECT_URL
 };
 const UPDATE_FEED_URL = process.env.CODEX_PROFILE_MANAGER_UPDATE_URL?.trim();
-const ANNOUNCEMENTS_URL = process.env.CODEX_PROFILE_MANAGER_ANNOUNCEMENTS_URL?.trim()
-  || "https://jqymodi.github.io/codex-multi-launcher/announcements.json";
+const ANNOUNCEMENTS_URL = process.env.CODEX_PROFILE_MANAGER_ANNOUNCEMENTS_URL?.trim() || "";
 let pendingOpenProfileId = getOpenProfileArg(process.argv);
 
 if (UPDATE_FEED_URL) {
@@ -55,100 +57,49 @@ autoUpdater.on("download-progress", (progress) => {
 autoUpdater.on("update-downloaded", (info) => {
   emitUpdateEvent({ state: "downloaded", progress: 100, version: info.version });
 });
-autoUpdater.on("error", (error) => {
-  emitUpdateEvent({ state: "error", error: error.message });
-});
+autoUpdater.on("error", (error) => console.warn("[updater]", error.message));
 let mainWindow: BrowserWindow | null = null;
 
-const UI_MENU_TEXT: Record<AnnouncementLocale, ApplicationMenuLabels & {
-  windowTitle: string;
-}> = {
-  zh: {
-    windowTitle: "Codex 多开助手",
-    file: "文件",
-    edit: "编辑",
-    view: "视图",
-    window: "窗口",
-    help: "帮助",
-    close: "关闭",
-    quit: "退出",
-    undo: "撤销",
-    redo: "重做",
-    cut: "剪切",
-    copy: "复制",
-    paste: "粘贴",
-    selectAll: "全选",
-    reload: "重新加载",
-    forceReload: "强制重新加载",
-    toggleDevTools: "开发者工具",
-    minimize: "最小化",
-    zoom: "缩放",
-    about: "关于"
-  },
-  en: {
-    windowTitle: "Profile Manager",
-    file: "File",
-    edit: "Edit",
-    view: "View",
-    window: "Window",
-    help: "Help",
-    close: "Close",
-    quit: "Quit",
-    undo: "Undo",
-    redo: "Redo",
-    cut: "Cut",
-    copy: "Copy",
-    paste: "Paste",
-    selectAll: "Select All",
-    reload: "Reload",
-    forceReload: "Force Reload",
-    toggleDevTools: "Toggle Developer Tools",
-    minimize: "Minimize",
-    zoom: "Zoom",
-    about: "About"
-  },
-  ru: {
-    windowTitle: "Менеджер профилей",
-    file: "Файл",
-    edit: "Правка",
-    view: "Вид",
-    window: "Окно",
-    help: "Справка",
-    close: "Закрыть",
-    quit: "Выход",
-    undo: "Отменить",
-    redo: "Повторить",
-    cut: "Вырезать",
-    copy: "Копировать",
-    paste: "Вставить",
-    selectAll: "Выделить всё",
-    reload: "Перезагрузить",
-    forceReload: "Принудительно перезагрузить",
-    toggleDevTools: "Инструменты разработчика",
-    minimize: "Свернуть",
-    zoom: "Масштаб",
-    about: "О программе"
-  }
+const UI_MENU_TEXT: ApplicationMenuLabels & { windowTitle: string } = {
+  windowTitle: "Profile Manager",
+  file: "File",
+  edit: "Edit",
+  view: "View",
+  window: "Window",
+  help: "Help",
+  close: "Close",
+  quit: "Quit",
+  undo: "Undo",
+  redo: "Redo",
+  cut: "Cut",
+  copy: "Copy",
+  paste: "Paste",
+  selectAll: "Select All",
+  reload: "Reload",
+  forceReload: "Force Reload",
+  toggleDevTools: "Toggle Developer Tools",
+  minimize: "Minimize",
+  zoom: "Zoom",
+  about: "About"
 };
 
-function normalizeUiLanguage(value: unknown): AnnouncementLocale {
-  const normalized = String(value ?? "").toLowerCase();
-  if (normalized === "zh" || normalized.startsWith("zh-")) return "zh";
-  if (normalized === "ru" || normalized.startsWith("ru-")) return "ru";
-  return "en";
-}
-
-function buildApplicationMenu(language: AnnouncementLocale): void {
-  const labels = UI_MENU_TEXT[language];
+function buildApplicationMenu(): void {
+  const labels = UI_MENU_TEXT;
   Menu.setApplicationMenu(Menu.buildFromTemplate(buildApplicationMenuTemplate(labels, process.platform)));
 }
 
-function applyWindowLanguage(language: AnnouncementLocale): void {
-  buildApplicationMenu(language);
-  mainWindow?.setTitle(UI_MENU_TEXT[language].windowTitle);
+function applyWindowLanguage(): void {
+  buildApplicationMenu();
+  mainWindow?.setTitle(UI_MENU_TEXT.windowTitle);
 }
 
 if (process.platform === "win32") {
+  // Keep existing Windows profiles under the previous product name.
+  const legacyData = path.join(app.getPath("appData"), "Codex \u591a\u5f00\u52a9\u624b");
+  if (app.isPackaged && existsSync(legacyData) && !app.commandLine.hasSwitch("user-data-dir")) {
+    app.setPath("userData", legacyData);
+  }
+  app.commandLine.appendSwitch("lang", "en-US");
   app.disableHardwareAcceleration();
   app.commandLine.appendSwitch("disable-gpu");
   app.commandLine.appendSwitch("disable-gpu-compositing");
@@ -186,13 +137,13 @@ function focusMainWindow(): void {
 }
 
 function createWindow(): void {
-  const initialLanguage = normalizeUiLanguage(app.getLocale());
   mainWindow = new BrowserWindow({
+    icon: path.join(__dirname, "../../assets/logo-light-1.png"),
     width: 1180,
     height: 760,
     minWidth: 1040,
     minHeight: 680,
-    title: UI_MENU_TEXT[initialLanguage].windowTitle,
+    title: UI_MENU_TEXT.windowTitle,
     backgroundColor: "#F6F7F9",
     webPreferences: {
       preload: path.join(__dirname, "../preload/index.cjs"),
@@ -200,7 +151,7 @@ function createWindow(): void {
       nodeIntegration: false
     }
   });
-  applyWindowLanguage(initialLanguage);
+  applyWindowLanguage();
   mainWindow.on("closed", () => {
     mainWindow = null;
   });
@@ -246,12 +197,12 @@ function registerIpc(): void {
   ipcMain.handle("app:get-info", () => ({
     name: APP_NAME,
     version: app.getVersion(),
-    author: "Modi",
+    author: "Creator: Modi | Fork Maintainer: Jcraft153",
     ...APP_LINKS
   }));
-  ipcMain.handle("app:get-announcement", (_event, locale?: AnnouncementLocale) => getAnnouncement(normalizeUiLanguage(locale ?? app.getLocale())));
-  ipcMain.handle("app:set-language", (_event, locale: AnnouncementLocale) => {
-    applyWindowLanguage(normalizeUiLanguage(locale));
+  ipcMain.handle("app:get-announcement", () => getAnnouncement());
+  ipcMain.handle("app:set-language", () => {
+    applyWindowLanguage();
     return { ok: true as const };
   });
   ipcMain.handle("app:dismiss-announcement", (_event, id: string) => dismissAnnouncement(id));
@@ -262,8 +213,12 @@ function registerIpc(): void {
       simulateUpdateDownload();
       return { ok: true };
     }
-    await autoUpdater.checkForUpdates();
-    await autoUpdater.downloadUpdate();
+    try {
+      await autoUpdater.checkForUpdates();
+      await autoUpdater.downloadUpdate();
+    } catch (error) {
+      emitUpdateEvent({ state: "error", error: error instanceof Error ? error.message : "Download failed." });
+    }
     return { ok: true };
   });
   ipcMain.handle("app:install-update", () => {
@@ -361,7 +316,9 @@ function simulateUpdateDownload(): void {
   }, 240);
 }
 
-async function getAnnouncement(locale: AnnouncementLocale = normalizeUiLanguage(app.getLocale())): Promise<AnnouncementResult> {
+async function getAnnouncement(): Promise<AnnouncementResult> {
+  if (!ANNOUNCEMENTS_URL) return { item: null, source: "none" };
+  const locale = "en";
   const currentVersion = app.getVersion();
   const fetchedAt = new Date().toISOString();
   try {
@@ -377,18 +334,7 @@ async function getAnnouncement(locale: AnnouncementLocale = normalizeUiLanguage(
     return result;
   } catch {
     const cached = await readAnnouncementCache();
-    if (!cached) {
-      if (!app.isPackaged) {
-        const state = await readAnnouncementState();
-        const result: AnnouncementResult = {
-          item: localizeAnnouncement(selectAnnouncement(getDevelopmentAnnouncements(), currentVersion, new Set(state.dismissedIds)), locale),
-          source: "none"
-        };
-        void trackAnnouncementView(result.item);
-        return result;
-      }
-      return { item: null, source: "none" };
-    }
+    if (!cached) return { item: null, source: "none" };
     const state = await readAnnouncementState();
     const result: AnnouncementResult = {
       item: localizeAnnouncement(selectAnnouncement(cached.items, currentVersion, new Set(state.dismissedIds)), locale),
@@ -407,33 +353,15 @@ function localizeAnnouncement(item: AnnouncementItem | null, locale: Announcemen
   if (locale === "zh" || !containsCjkText(localized)) return localized;
   return {
     ...localized,
-    label: locale === "ru" ? "Объявление" : "Announcement",
-    title: locale === "ru" ? "Доступно новое объявление" : "New announcement available",
-    description: locale === "ru" ? "Откройте ссылку, чтобы узнать подробности." : "Open the link to learn more.",
-    ctaText: locale === "ru" ? "Открыть" : "Open"
+    label: "Announcement",
+    title: "New announcement available",
+    description: "Open the link to learn more.",
+    ctaText: "Open"
   };
 }
 
 function containsCjkText(item: AnnouncementItem): boolean {
   return /[\u3400-\u9fff]/u.test([item.label, item.title, item.description, item.ctaText].filter(Boolean).join(" "));
-}
-
-function getDevelopmentAnnouncements(): AnnouncementItem[] {
-  return [{
-    id: "dev-announcement-preview",
-    enabled: true,
-    priority: 1,
-    placement: "dashboard_top",
-    type: "promo",
-    label: "限时福利",
-    title: "注册领 $1.5 试用，邀请首充再得 $20",
-    description: "新用户邮箱验证即得 24 小时/$1.5 试用；邀请好友完成首笔付费后，再得 30 天/$20 奖励。",
-    ctaText: "立即领取",
-    ctaUrl: "https://sub2api.minai.eu.org/register?aff=5BMXH73H52X4",
-    platforms: [process.platform],
-    minAppVersion: "0.0.0",
-    dismissible: true
-  }];
 }
 
 async function fetchAnnouncementsConfig(): Promise<{ items: AnnouncementItem[] }> {
@@ -627,7 +555,7 @@ async function writeAnnouncementState(state: AnnouncementState): Promise<void> {
 }
 
 function getAnnouncementDir(): string {
-  return path.join(app.getPath("userData"), "remote-config");
+  return path.join(app.getPath("userData"), "fork-remote-config");
 }
 
 function getAnnouncementCachePath(): string {
@@ -678,6 +606,8 @@ async function checkForPackagedUpdates(currentVersion: string) {
       changelog: formatReleaseNotes(updateInfo.releaseNotes)
     };
   } catch (error) {
+    // Installer-only GitHub releases have no electron-updater manifest.
+    if (!UPDATE_FEED_URL) return checkGitHubRelease(currentVersion);
     return {
       status: "error",
       currentVersion,
@@ -689,7 +619,7 @@ async function checkForPackagedUpdates(currentVersion: string) {
 
 async function checkGitHubRelease(currentVersion: string) {
   try {
-    const response = await fetch("https://api.github.com/repos/JqyModi/codex-multi-launcher/releases/latest", {
+    const response = await fetch("https://api.github.com/repos/" + REPOSITORY + "/releases/latest", {
       headers: {
         Accept: "application/vnd.github+json",
         "User-Agent": `codex-profile-manager/${currentVersion}`
@@ -712,7 +642,8 @@ async function checkGitHubRelease(currentVersion: string) {
       currentVersion,
       latestVersion,
       releaseName: release.name,
-      releaseUrl: release.html_url,
+      manualDownload: true,
+      releaseUrl: APP_LINKS.releasesUrl,
       publishedAt: release.published_at,
       changelog: release.body
     };

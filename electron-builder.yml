@@ -1,8 +1,8 @@
 appId: local.codex.multiopen.helper
-productName: Codex 多开助手
+productName: Codex Profile Manager
 publish:
   provider: github
-  owner: JqyModi
+  owner: Jcraft153
   repo: codex-multi-launcher
 directories:
   output: dist-app
@@ -27,14 +27,14 @@ mac:
   entitlementsInherit: config/entitlements.mac.plist
   notarize: true
 win:
-  icon: docs/landing/assets/app-icon.png
+  icon: assets/logo-light-1.png
   executableName: Codex Profile Manager
-  signAndEditExecutable: false
   target:
     - nsis
     - portable
 nsis:
   artifactName: Codex-Profile-Manager-Setup-${version}-${arch}.${ext}
+  installerLanguages: [en_US]
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true

@@ -11,11 +11,10 @@ import {
   Folder,
   FolderOpen,
   Github,
-  Heart,
+  DownloadCloud,
   Home,
   Info,
   KeyRound,
-  Languages,
   MessageSquare,
   Megaphone,
   Play,
@@ -46,10 +45,8 @@ import type {
   UpdateDownloadEvent,
   UpdateCheckResult
 } from "../shared/types";
-import { RU_TEXT } from "./locales/ru";
 
 type WizardStep = "profile" | "provider" | "test" | "launcher" | "generate";
-type Language = "zh" | "en" | "ru";
 type ActiveView = "dashboard" | "profile" | "settings";
 type SettingsTab = "general" | "about";
 
@@ -59,446 +56,220 @@ const PROFILE_COLOR_OPTIONS = ["#34C759", "#007AFF", "#5856D6", "#AF52DE", "#FF2
 const APP_LOGO_URL = new URL("../../assets/logo-light-1.png", import.meta.url).href;
 const SKIPPED_UPDATE_VERSION_KEY = "codex-profile-manager.skipped-update-version";
 
-const TEXT: Record<Language, Record<string, string>> = {
-  zh: {
-    appTitle: "Codex 多开助手",
-    appSubtitle: "本地多开配置管理",
-    home: "首页",
-    profilesSection: "配置列表",
-    pageTitle: "配置管理",
-    pageSubtitle: "创建隔离的 Codex 桌面窗口，并为每个窗口使用独立设置。",
-    dashboardTitle: "工作台",
-    dashboardSubtitle: "公共公告与运行概览。",
-    overviewTitle: "概览",
-    profileDetailTitle: "配置详情",
-    profileDetailSubtitle: "独立设置、启动器和模型服务。",
-    pickProfile: "从左侧选择一个配置查看详情。",
-    dashboardHint: "运行中的窗口会集中显示在这里，配置详情从左侧进入。",
-    runningProfiles: "正在运行",
-    noRunningProfiles: "暂无运行中的窗口。",
-    createProfile: "创建配置",
-    showRemoved: "显示已移除",
-    noProfiles: "暂无配置",
-    refresh: "刷新",
-    refreshing: "刷新中",
-    copyDiagnostics: "复制诊断",
-    copied: "已复制",
-    profiles: "配置",
-    running: "运行中",
-    runtimeRunning: "运行中",
-    runtimeNotRunning: "未运行",
-    runtimeUnknown: "未知",
-    environment: "运行诊断",
-    environmentOk: "运行正常",
-    environmentProblem: "发现 {count} 个问题",
-    environmentChecking: "正在检查运行环境",
-    environmentSettingsDesc: "仅在无法正常启动或保存配置时需要查看。",
-    viewDiagnostics: "查看诊断",
-    requiredChecks: "运行所需",
-    optionalChecks: "可选工具",
-    optionalChecksDesc: "缺少这些工具不会影响配置窗口启动。",
-    recheck: "重新检查",
-    checking: "检查中",
-    selectedProfile: "当前配置",
-    revealFiles: "显示文件",
-    restore: "恢复",
-    deletePermanently: "彻底删除",
-    remove: "移除",
-    open: "打开",
-    about: "关于",
-    settings: "设置",
-    general: "通用",
-    language: "语言",
-    chinese: "中文",
-    english: "English",
-    russian: "Русский",
-    noProfilesTitle: "还没有配置",
-    noProfilesBody: "创建一套独立保存密钥、模型服务和启动器的 Codex 配置。",
-    createProfileTitle: "创建配置",
-    createProfileSubtitle: "生成一套独立的 Codex App 工作设置。",
-    apiKeyEncrypted: "密钥会加密保存在本机",
-    environmentSubtitle: "检查桌面 App 和必要目录是否可以正常使用。",
-    checkCodexApp: "桌面 App",
-    checkCodexExecutable: "桌面 App 主程序",
-    checkCodexCli: "Codex 命令行工具",
-    checkNodeRuntime: "外部 Node.js",
-    checkLauncherRoot: "启动器保存目录",
-    checkProfileRoot: "配置保存目录",
-    checkAppData: "应用数据目录",
-    checkAvailable: "检查通过，可以正常使用。",
-    checkUnavailable: "未找到或当前不可用，可能影响配置启动。",
-    optionalAvailable: "已检测到，部分自定义功能可以使用。",
-    optionalUnavailable: "未安装，不影响桌面配置正常启动。",
-    profile: "配置",
-    provider: "模型服务",
-    test: "测试",
-    launcher: "启动器",
-    generate: "生成",
-    back: "上一步",
-    next: "下一步",
-    generating: "生成中",
-    profileName: "配置名称",
-    profileColor: "图标颜色",
-    profileColorNote: "用于生成启动器图标，并在左侧列表显示同色标记。",
-    profileColorReview: "图标颜色",
-    inheritConfig: "沿用当前 Codex 设置",
-    inheritConfigDesc: "保留已有插件、服务、可信项目和功能开关。",
-    syncHistory: "同步已有对话记录",
-    syncHistoryDesc: "从当前 App 或已创建配置里复制历史对话，新配置后续仍独立使用。",
-    syncHistorySource: "从哪里同步",
-    syncHistoryDefaultSource: "当前 Codex / ChatGPT",
-    syncHistoryDefaultSourceDesc: "同步源 App 里已有的项目和临时任务对话。",
-    syncHistoryProfileSourceDesc: "同步这个配置里已有的历史对话。",
-    syncHistoryNoProfiles: "还没有其它配置可选。",
-    syncHistorySelectedCount: "已选择 {count} 个来源",
-    syncHistoryScope: "同步哪些对话",
-    syncHistoryProjects: "仅项目对话",
-    syncHistoryTasks: "仅临时任务",
-    syncHistoryAll: "全部对话",
-    syncHistoryReview: "对话记录",
-    syncHistoryOff: "不同步",
-    syncHistorySourcesReview: "同步来源",
-    profileNameNote: "这个名称会显示在左侧列表和生成的启动器 App 上。",
-    authMode: "使用方式",
-    authModeApiKey: "API Key 配置",
-    authModeApiKeyDesc: "适合代理接口、第三方兼容服务，或只想用密钥隔离不同模型服务。",
-    authModeSubscription: "订阅服务",
-    authModeSubscriptionDesc: "完成购买或授权后自动接入，无需填写接口地址和密钥。",
-    authModeSubscriptionPreview: "将打开服务页面完成登录、购买或授权。授权成功后会自动写入当前配置，仅保存在本机。",
-    authModeSubscriptionStart: "前往授权",
-    authModeSubscriptionPending: "等待授权完成",
-    authModeSubscriptionAuthorized: "授权已完成",
-    reauthorizeSubscription: "重新授权订阅",
-    reauthorizingSubscription: "等待重新授权",
-    cancelSubscriptionReauthorization: "取消",
-    authModeSubscriptionExpired: "授权已过期，请重新开始。",
-    authModeSubscriptionError: "授权暂不可用，请重新开始。",
-    authModeAccount: "ChatGPT 账号登录",
-    authModeAccountDesc: "适合 Plus / Pro 官方账号。生成后在分身窗口里登录，账号状态不应被密钥配置覆盖。",
-    authModeAccountPending: "账号登录",
-    authModeAccountPreview: "生成后打开分身窗口，在 ChatGPT/Codex 中登录官方账号。应用不会写入 API Key，也不会覆盖这个分身里的登录状态。",
-    authModeReview: "登录方式",
-    accountProfileTitle: "ChatGPT 账号登录",
-    accountProfileDesc: "这个配置使用分身窗口内的官方账号授权，不使用接口地址或 API Key。需要更换账号时，请打开该配置后在 ChatGPT/Codex 窗口里退出并重新登录。",
-    subscriptionProfileTitle: "订阅服务",
-    subscriptionProfileDesc: "此配置由订阅服务自动接入。接口地址、模型和访问凭据会随订阅授权管理，无需手动填写或修改。",
-    providerType: "服务接口类型",
-    thirdPartyResponses: "第三方兼容接口",
-    officialOpenAI: "官方 OpenAI 密钥",
-    providerName: "服务名称",
-    baseUrl: "接口地址",
-    model: "使用模型",
-    fetchModels: "获取模型列表",
-    fetchingModels: "获取中",
-    modelsFound: "可选模型",
-    modelsUnavailable: "未获取到模型列表，可继续手动输入。",
-    chooseModel: "选择",
-    apiKey: "密钥（API Key）",
-    testProvider: "测试连接",
-    testing: "测试中",
-    testNote: "生成前建议先测试连接。即使测试失败也可以继续，但接口需要兼容 Codex 使用的对话接口后才能正常使用。",
-    codexAppPath: "Codex/ChatGPT App 位置",
-    codexAppPlaceholder: "自动探测 ChatGPT/Codex App",
-    codexAppNote: "留空会自动查找新版 ChatGPT App，并兼容旧版 Codex App。",
-    launcherDirectory: "启动器目录",
-    launcherPlaceholder: "默认：~/Applications/Codex Profiles/",
-    launcherNote: "留空会使用默认保存位置，也可以选择自定义文件夹。",
-    providerTypeReview: "服务接口类型",
-    inheritConfigReview: "沿用设置",
-    providerTestReview: "连接测试",
-    missing: "缺失",
-    yes: "是",
-    no: "否",
-    notTested: "未测试",
-    noProviderTest: "还没有测试连接。",
-    models: "模型列表",
-    responses: "对话接口",
-    tested: "已测试",
-    notTestedShort: "未测试",
-    recentBackups: "最近备份",
-    noBackups: "暂无备份。每次修改配置前会自动备份。",
-    editProvider: "编辑模型服务",
-    appearance: "外观标识",
-    advancedInfo: "高级信息",
-    advancedInfoDesc: "文件位置、运行状态和最近备份。",
-    newApiKey: "新的密钥",
-    keepCurrentKey: "留空则保留当前密钥",
-    saveProvider: "保存服务设置",
-    saving: "保存中",
-    notChecked: "未检查",
-    never: "从未启动",
-    diagnosticsCopied: "诊断信息已复制，不包含密钥。",
-    loadingChecks: "正在加载检查项...",
-    activeProfiles: "可用配置",
-    removedProfiles: "已移除配置",
-    permanentDeleteConfirm: "彻底删除后无法恢复。将同时删除该配置的 CODEX_HOME、user-data-dir、启动器和本地密钥。确定继续吗？",
-    permanentDeleteDone: "配置及附属文件已彻底删除。",
-    aboutTitle: "关于",
-    settingsTitle: "应用设置",
-    settingsSubtitle: "偏好设置、版本更新和项目支持。",
-    aboutSubtitle: "版本、更新、反馈和项目支持。",
-    currentVersion: "当前版本",
-    latestVersion: "最新版本",
-    checkForUpdates: "检查更新",
-    checkingUpdates: "检查中",
-    downloadUpdate: "下载更新",
-    openChangelog: "更新记录",
-    upToDate: "已是最新版本",
-    updateAvailable: "发现新版本",
-    updatePromptTitle: "发现新版本",
-    updatePromptBody: "v{version} 已可用，可在应用内下载并重启安装。",
-    viewUpdate: "查看更新",
-    updateCheckFailed: "检查更新失败",
-    notCheckedYet: "尚未检查",
-    author: "作者",
-    repository: "项目源码",
-    sponsor: "赞助支持",
-    feedback: "意见反馈",
-    productPage: "产品主页",
-    authorNote: "Modi",
-    repositoryNote: "查看源码和发布版本",
-    sponsorNote: "支持项目继续开发",
-    feedbackNote: "报告问题或提交建议",
-    productPageNote: "查看介绍和使用手册",
-    releaseNotes: "更新日志",
-    noReleaseNotes: "暂无更新日志。",
-    simulateUpdate: "模拟新版本",
-    clearSimulation: "清除模拟",
-    updateModalTitle: "发现新版本",
-    updateModalCurrent: "当前版本",
-    updateModalAvailable: "新版本已可用。",
-    updateContent: "更新内容",
-    cancel: "取消",
-    skipVersion: "跳过此版本",
-    updateNow: "立即更新",
-    downloading: "下载中",
-    updateReady: "更新已就绪，重启后生效。",
-    updateInstalling: "正在重启并安装更新...",
-    updateInstallVerified: "模拟安装调用已验证。开发模式不会重启应用，真实打包环境会退出并安装更新。",
-    later: "稍后",
-    restartNow: "立即重启",
-    close: "关闭"
-  },
-  en: {
-    appTitle: "Codex Launcher",
-    appSubtitle: "Local multi-instance manager",
-    home: "Home",
-    profilesSection: "Profiles",
-    pageTitle: "Profile Manager",
-    pageSubtitle: "Create isolated Codex desktop windows with separate provider configuration.",
-    dashboardTitle: "Dashboard",
-    dashboardSubtitle: "Shared announcements and runtime overview.",
-    overviewTitle: "Overview",
-    profileDetailTitle: "Profile Detail",
-    profileDetailSubtitle: "Isolated config, launcher, and provider settings.",
-    pickProfile: "Choose a profile from the sidebar to view details.",
-    dashboardHint: "Running instances appear here. Open profile details from the sidebar.",
-    runningProfiles: "Running",
-    noRunningProfiles: "No profiles are currently running.",
-    createProfile: "Create Profile",
-    showRemoved: "Show removed",
-    noProfiles: "No profiles yet.",
-    refresh: "Refresh",
-    refreshing: "Refreshing...",
-    copyDiagnostics: "Copy Diagnostics",
-    copied: "Copied",
-    profiles: "Profiles",
-    running: "Running",
-    runtimeRunning: "Running",
-    runtimeNotRunning: "Not running",
-    runtimeUnknown: "Unknown",
-    environment: "Run Diagnostics",
-    environmentOk: "Running normally",
-    environmentProblem: "{count} issue(s) found",
-    environmentChecking: "Checking runtime requirements",
-    environmentSettingsDesc: "Open this only when a profile cannot launch or save correctly.",
-    viewDiagnostics: "View Diagnostics",
-    requiredChecks: "Required to run",
-    optionalChecks: "Optional tools",
-    optionalChecksDesc: "Missing optional tools do not prevent desktop profiles from launching.",
-    recheck: "Check Again",
-    checking: "Checking",
-    selectedProfile: "Selected Profile",
-    revealFiles: "Reveal Files",
-    restore: "Restore",
-    deletePermanently: "Delete Permanently",
-    remove: "Remove",
-    open: "Open",
-    about: "About",
-    settings: "Settings",
-    general: "General",
-    language: "Language",
-    chinese: "Chinese",
-    english: "English",
-    russian: "Russian",
-    noProfilesTitle: "No profiles yet",
-    noProfilesBody: "Create a Codex profile with its own API key, provider, config, and launcher.",
-    createProfileTitle: "Create Profile",
-    createProfileSubtitle: "Generate an isolated Codex app profile.",
-    apiKeyEncrypted: "API key encrypted locally",
-    environmentSubtitle: "Check that the desktop app and required directories are ready.",
-    checkCodexApp: "Desktop app",
-    checkCodexExecutable: "Desktop app executable",
-    checkCodexCli: "Codex CLI",
-    checkNodeRuntime: "External Node.js",
-    checkLauncherRoot: "Launcher directory",
-    checkProfileRoot: "Profile directory",
-    checkAppData: "App data directory",
-    checkAvailable: "Check passed and ready to use.",
-    checkUnavailable: "Not found or unavailable. This may prevent profiles from launching.",
-    optionalAvailable: "Detected and available for optional custom workflows.",
-    optionalUnavailable: "Not installed. Desktop profiles can still launch normally.",
-    profile: "Profile",
-    provider: "Provider",
-    test: "Test",
-    launcher: "Launcher",
-    generate: "Generate",
-    back: "Back",
-    next: "Next",
-    generating: "Generating...",
-    profileName: "Profile name",
-    profileColor: "Icon color",
-    profileColorNote: "Used for the generated launcher icon and matching sidebar identity mark.",
-    profileColorReview: "Icon color",
-    inheritConfig: "Inherit my default Codex config",
-    inheritConfigDesc: "Keep existing plugins, MCP servers, trusted projects, and feature flags.",
-    syncHistory: "Bring over existing chats",
-    syncHistoryDesc: "Copy chats from the current app or existing profiles while keeping this profile independent.",
-    syncHistorySource: "Sync from",
-    syncHistoryDefaultSource: "Current Codex / ChatGPT",
-    syncHistoryDefaultSourceDesc: "Copy project and temporary task chats from the source app.",
-    syncHistoryProfileSourceDesc: "Copy existing chats from this profile.",
-    syncHistoryNoProfiles: "No other profiles available yet.",
-    syncHistorySelectedCount: "{count} sources selected",
-    syncHistoryScope: "Which chats",
-    syncHistoryProjects: "Projects only",
-    syncHistoryTasks: "Tasks only",
-    syncHistoryAll: "All chats",
-    syncHistoryReview: "Chat history",
-    syncHistoryOff: "Do not sync",
-    syncHistorySourcesReview: "Chat sources",
-    profileNameNote: "This name is used for the dashboard row and generated launcher app.",
-    authMode: "Usage mode",
-    authModeApiKey: "API key profile",
-    authModeApiKeyDesc: "For proxy endpoints, third-party compatible services, or separate model providers.",
-    authModeSubscription: "Subscription service",
-    authModeSubscriptionDesc: "Authorize a purchase to connect automatically, with no Base URL or API key to enter.",
-    authModeSubscriptionPreview: "A service page opens for sign-in, purchase, or authorization. Once approved, this profile is set up automatically and saved only on this device.",
-    authModeSubscriptionStart: "Continue to authorization",
-    authModeSubscriptionPending: "Waiting for authorization",
-    authModeSubscriptionAuthorized: "Authorization complete",
-    reauthorizeSubscription: "Reauthorize subscription",
-    reauthorizingSubscription: "Waiting for reauthorization",
-    cancelSubscriptionReauthorization: "Cancel",
-    authModeSubscriptionExpired: "Authorization expired. Start again.",
-    authModeSubscriptionError: "Authorization is unavailable. Start again.",
-    authModeAccount: "ChatGPT account login",
-    authModeAccountDesc: "For Plus / Pro accounts. Sign in inside the isolated app window without API key overwrite.",
-    authModeAccountPending: "Account",
-    authModeAccountPreview: "After generation, open the isolated app window and sign in with your ChatGPT account. The manager will not write an API key or overwrite that login state.",
-    authModeReview: "Login mode",
-    accountProfileTitle: "ChatGPT account login",
-    accountProfileDesc: "This profile uses the official account session inside the isolated app window, without a Base URL or API key. To switch accounts, open this profile and sign out or sign in inside ChatGPT/Codex.",
-    subscriptionProfileTitle: "Subscription service",
-    subscriptionProfileDesc: "This profile is connected by the subscription service. Its endpoint, model, and access credential are managed by the authorization and do not need manual edits.",
-    providerType: "Provider type",
-    thirdPartyResponses: "Third-party Responses-compatible",
-    officialOpenAI: "Official OpenAI API key",
-    providerName: "Provider name",
-    baseUrl: "Base URL",
-    model: "Model",
-    fetchModels: "Fetch Models",
-    fetchingModels: "Fetching",
-    modelsFound: "Available Models",
-    modelsUnavailable: "No model list found. You can keep typing manually.",
-    chooseModel: "Use",
-    apiKey: "API key",
-    testProvider: "Test Provider",
-    testing: "Testing...",
-    testNote: "Test the provider before generation. You can continue even if the test fails, but the launcher may not work until the provider supports Responses API.",
-    codexAppPath: "Desktop app path",
-    codexAppPlaceholder: "Auto-detect ChatGPT/Codex App",
-    codexAppNote: "Leave empty to find the new ChatGPT app automatically, with legacy Codex app fallback.",
-    launcherDirectory: "Launcher directory",
-    launcherPlaceholder: "Default: ~/Applications/Codex Profiles/",
-    launcherNote: "Leave empty to use the default launcher directory, or pick a folder for the generated launcher app.",
-    providerTypeReview: "Provider type",
-    inheritConfigReview: "Inherit config",
-    providerTestReview: "Provider test",
-    missing: "Missing",
-    yes: "Yes",
-    no: "No",
-    notTested: "Not tested",
-    noProviderTest: "No provider test has been run yet.",
-    models: "models",
-    responses: "responses",
-    tested: "tested",
-    notTestedShort: "not tested",
-    recentBackups: "Recent Config Backups",
-    noBackups: "No snapshots yet. A snapshot is created before config changes.",
-    editProvider: "Edit Provider",
-    appearance: "Appearance",
-    advancedInfo: "Advanced Info",
-    advancedInfoDesc: "Paths, runtime status, and config backups.",
-    newApiKey: "New API key",
-    keepCurrentKey: "Leave empty to keep current key",
-    saveProvider: "Save Provider",
-    saving: "Saving...",
-    notChecked: "Not checked",
-    never: "Never",
-    diagnosticsCopied: "Diagnostics report copied. API keys are not included.",
-    loadingChecks: "Loading checks...",
-    activeProfiles: "Active Profiles",
-    removedProfiles: "Removed Profiles",
-    permanentDeleteConfirm: "This cannot be undone. CODEX_HOME, user-data-dir, launcher, and local secret will be deleted. Continue?",
-    permanentDeleteDone: "Profile and generated files were permanently deleted.",
-    aboutTitle: "About",
-    settingsTitle: "App Settings",
-    settingsSubtitle: "Preferences, updates, and project support.",
-    aboutSubtitle: "Version, updates, feedback, and project support.",
-    currentVersion: "Current Version",
-    latestVersion: "Latest Version",
-    checkForUpdates: "Check Updates",
-    checkingUpdates: "Checking",
-    downloadUpdate: "Download Update",
-    openChangelog: "Changelog",
-    upToDate: "Up to date",
-    updateAvailable: "Update available",
-    updatePromptTitle: "Update available",
-    updatePromptBody: "v{version} is ready to download and install in the app.",
-    viewUpdate: "View Update",
-    updateCheckFailed: "Update check failed",
-    notCheckedYet: "Not checked yet",
-    author: "Author",
-    repository: "Repository",
-    sponsor: "Sponsor",
-    feedback: "Feedback",
-    productPage: "Product Page",
-    authorNote: "Modi",
-    repositoryNote: "Source and releases",
-    sponsorNote: "Support ongoing development",
-    feedbackNote: "Report bugs or request features",
-    productPageNote: "Overview and user manual",
-    releaseNotes: "Release Notes",
-    noReleaseNotes: "No release notes yet.",
-    simulateUpdate: "Simulate Update",
-    clearSimulation: "Clear Simulation",
-    updateModalTitle: "Update Available",
-    updateModalCurrent: "Current version",
-    updateModalAvailable: "A new version is available.",
-    updateContent: "What's New",
-    cancel: "Cancel",
-    skipVersion: "Skip This Version",
-    updateNow: "Update Now",
-    downloading: "Downloading",
-    updateReady: "Update is ready. Restart to apply it.",
-    updateInstalling: "Restarting to install the update...",
-    updateInstallVerified: "Simulated install call was verified. Dev mode will not restart; a packaged app will quit and install the update.",
-    later: "Later",
-    restartNow: "Restart Now",
-    close: "Close"
-  },
-  ru: RU_TEXT
+const TEXT: Record<string, string> = {
+  appTitle: "Codex Launcher",
+  appSubtitle: "Local multi-instance manager",
+  home: "Home",
+  profilesSection: "Profiles",
+  pageTitle: "Profile Manager",
+  pageSubtitle: "Create isolated Codex desktop windows with separate provider configuration.",
+  dashboardTitle: "Dashboard",
+  dashboardSubtitle: "Shared announcements and runtime overview.",
+  overviewTitle: "Overview",
+  profileDetailTitle: "Profile Detail",
+  profileDetailSubtitle: "Isolated config, launcher, and provider settings.",
+  pickProfile: "Choose a profile from the sidebar to view details.",
+  dashboardHint: "Running instances appear here. Open profile details from the sidebar.",
+  runningProfiles: "Running",
+  noRunningProfiles: "No profiles are currently running.",
+  createProfile: "Create Profile",
+  showRemoved: "Show removed",
+  noProfiles: "No profiles yet.",
+  refresh: "Refresh",
+  refreshing: "Refreshing...",
+  copyDiagnostics: "Copy Diagnostics",
+  copied: "Copied",
+  profiles: "Profiles",
+  running: "Running",
+  runtimeRunning: "Running",
+  runtimeNotRunning: "Not running",
+  runtimeUnknown: "Unknown",
+  environment: "Run Diagnostics",
+  environmentOk: "Running normally",
+  environmentProblem: "{count} issue(s) found",
+  environmentChecking: "Checking runtime requirements",
+  environmentSettingsDesc: "Open this only when a profile cannot launch or save correctly.",
+  viewDiagnostics: "View Diagnostics",
+  requiredChecks: "Required to run",
+  optionalChecks: "Optional tools",
+  optionalChecksDesc: "Missing optional tools do not prevent desktop profiles from launching.",
+  recheck: "Check Again",
+  checking: "Checking",
+  selectedProfile: "Selected Profile",
+  revealFiles: "Reveal Files",
+  restore: "Restore",
+  deletePermanently: "Delete Permanently",
+  remove: "Remove",
+  open: "Open",
+  about: "About",
+  settings: "Settings",
+  general: "General",
+  noProfilesTitle: "No profiles yet",
+  noProfilesBody: "Create a Codex profile with its own API key, provider, config, and launcher.",
+  createProfileTitle: "Create Profile",
+  createProfileSubtitle: "Generate an isolated Codex app profile.",
+  apiKeyEncrypted: "API key encrypted locally",
+  environmentSubtitle: "Check that the desktop app and required directories are ready.",
+  checkCodexApp: "Desktop app",
+  checkCodexExecutable: "Desktop app executable",
+  checkCodexCli: "Codex CLI",
+  checkNodeRuntime: "External Node.js",
+  checkLauncherRoot: "Launcher directory",
+  checkProfileRoot: "Profile directory",
+  checkAppData: "App data directory",
+  checkAvailable: "Check passed and ready to use.",
+  checkUnavailable: "Not found or unavailable. This may prevent profiles from launching.",
+  optionalAvailable: "Detected and available for optional custom workflows.",
+  optionalUnavailable: "Not installed. Desktop profiles can still launch normally.",
+  profile: "Profile",
+  provider: "Provider",
+  test: "Test",
+  launcher: "Launcher",
+  generate: "Generate",
+  back: "Back",
+  next: "Next",
+  generating: "Generating...",
+  profileName: "Profile name",
+  profileColor: "Icon color",
+  profileColorNote: "Used for the generated launcher icon and matching sidebar identity mark.",
+  profileColorReview: "Icon color",
+  inheritConfig: "Inherit my default Codex config",
+  inheritConfigDesc: "Keep existing plugins, MCP servers, trusted projects, and feature flags.",
+  syncHistory: "Bring over existing chats",
+  syncHistoryDesc: "Copy chats from the current app or existing profiles while keeping this profile independent.",
+  syncHistorySource: "Sync from",
+  syncHistoryDefaultSource: "Current Codex / ChatGPT",
+  syncHistoryDefaultSourceDesc: "Copy project and temporary task chats from the source app.",
+  syncHistoryProfileSourceDesc: "Copy existing chats from this profile.",
+  syncHistoryNoProfiles: "No other profiles available yet.",
+  syncHistorySelectedCount: "{count} sources selected",
+  syncHistoryScope: "Which chats",
+  syncHistoryProjects: "Projects only",
+  syncHistoryTasks: "Tasks only",
+  syncHistoryAll: "All chats",
+  syncHistoryReview: "Chat history",
+  syncHistoryOff: "Do not sync",
+  syncHistorySourcesReview: "Chat sources",
+  profileNameNote: "This name is used for the dashboard row and generated launcher app.",
+  authMode: "Usage mode",
+  authModeApiKey: "API key profile",
+  authModeApiKeyDesc: "For proxy endpoints, third-party compatible services, or separate model providers.",
+  authModeSubscription: "Subscription service",
+  authModeSubscriptionDesc: "Authorize a purchase to connect automatically, with no Base URL or API key to enter.",
+  authModeSubscriptionPreview: "A service page opens for sign-in, purchase, or authorization. Once approved, this profile is set up automatically and saved only on this device.",
+  authModeSubscriptionStart: "Continue to authorization",
+  authModeSubscriptionPending: "Waiting for authorization",
+  authModeSubscriptionAuthorized: "Authorization complete",
+  reauthorizeSubscription: "Reauthorize subscription",
+  reauthorizingSubscription: "Waiting for reauthorization",
+  cancelSubscriptionReauthorization: "Cancel",
+  authModeSubscriptionExpired: "Authorization expired. Start again.",
+  authModeSubscriptionError: "Authorization is unavailable. Start again.",
+  authModeAccount: "ChatGPT account login",
+  authModeAccountDesc: "For Plus / Pro accounts. Sign in inside the isolated app window without API key overwrite.",
+  authModeAccountPending: "Account",
+  authModeAccountPreview: "After generation, open the isolated app window and sign in with your ChatGPT account. The manager will not write an API key or overwrite that login state.",
+  authModeReview: "Login mode",
+  accountProfileTitle: "ChatGPT account login",
+  accountProfileDesc: "This profile uses the official account session inside the isolated app window, without a Base URL or API key. To switch accounts, open this profile and sign out or sign in inside ChatGPT/Codex.",
+  subscriptionProfileTitle: "Subscription service",
+  subscriptionProfileDesc: "This profile is connected by the subscription service. Its endpoint, model, and access credential are managed by the authorization and do not need manual edits.",
+  providerType: "Provider type",
+  thirdPartyResponses: "Third-party Responses-compatible",
+  officialOpenAI: "Official OpenAI API key",
+  providerName: "Provider name",
+  baseUrl: "Base URL",
+  model: "Model",
+  fetchModels: "Fetch Models",
+  fetchingModels: "Fetching",
+  modelsFound: "Available Models",
+  modelsUnavailable: "No model list found. You can keep typing manually.",
+  chooseModel: "Use",
+  apiKey: "API key",
+  testProvider: "Test Provider",
+  testing: "Testing...",
+  testNote: "Test the provider before generation. You can continue even if the test fails, but the launcher may not work until the provider supports Responses API.",
+  codexAppPath: "Desktop app path",
+  codexAppPlaceholder: "Auto-detect ChatGPT/Codex App",
+  codexAppNote: "Leave empty to find the new ChatGPT app automatically, with legacy Codex app fallback.",
+  launcherDirectory: "Launcher directory",
+  launcherPlaceholder: "Default: ~/Applications/Codex Profiles/",
+  launcherNote: "Leave empty to use the default launcher directory, or pick a folder for the generated launcher app.",
+  providerTypeReview: "Provider type",
+  inheritConfigReview: "Inherit config",
+  providerTestReview: "Provider test",
+  missing: "Missing",
+  yes: "Yes",
+  no: "No",
+  notTested: "Not tested",
+  noProviderTest: "No provider test has been run yet.",
+  models: "models",
+  responses: "responses",
+  tested: "tested",
+  notTestedShort: "not tested",
+  recentBackups: "Recent Config Backups",
+  noBackups: "No snapshots yet. A snapshot is created before config changes.",
+  editProvider: "Edit Provider",
+  appearance: "Appearance",
+  advancedInfo: "Advanced Info",
+  advancedInfoDesc: "Paths, runtime status, and config backups.",
+  newApiKey: "New API key",
+  keepCurrentKey: "Leave empty to keep current key",
+  saveProvider: "Save Provider",
+  saving: "Saving...",
+  notChecked: "Not checked",
+  never: "Never",
+  diagnosticsCopied: "Diagnostics report copied. API keys are not included.",
+  loadingChecks: "Loading checks...",
+  activeProfiles: "Active Profiles",
+  removedProfiles: "Removed Profiles",
+  permanentDeleteConfirm: "This cannot be undone. CODEX_HOME, user-data-dir, launcher, and local secret will be deleted. Continue?",
+  permanentDeleteDone: "Profile and generated files were permanently deleted.",
+  aboutTitle: "About",
+  settingsTitle: "App Settings",
+  settingsSubtitle: "Preferences, updates, and project support.",
+  aboutSubtitle: "Version, updates, feedback, and project support.",
+  currentVersion: "Current Version",
+  latestVersion: "Latest Version",
+  checkForUpdates: "Check Updates",
+  checkingUpdates: "Checking",
+  downloadUpdate: "Download Update",
+  openChangelog: "Changelog",
+  upToDate: "Up to date",
+  updateAvailable: "Update available",
+  updatePromptTitle: "Update available",
+  updatePromptBody: "v{version} is available for download.",
+  viewUpdate: "View Update",
+  updateCheckFailed: "Update check failed",
+  notCheckedYet: "Not checked yet",
+  author: "Author",
+  repository: "Repository",
+  downloads: "Downloads",
+  feedback: "Feedback",
+  productPage: "Project Page",
+  authorNote: "Creator: Modi | Fork Maintainer: Jcraft153",
+  repositoryNote: "Windows fork source code",
+  downloadsNote: "Windows 11 releases",
+  feedbackNote: "Report bugs or request features",
+  productPageNote: "Overview and user manual",
+  releaseNotes: "Release Notes",
+  noReleaseNotes: "No release notes yet.",
+  simulateUpdate: "Simulate Update",
+  clearSimulation: "Clear Simulation",
+  updateModalTitle: "Update Available",
+  updateModalCurrent: "Current version",
+  updateModalAvailable: "A new version is available.",
+  updateContent: "What's New",
+  cancel: "Cancel",
+  skipVersion: "Skip This Version",
+  updateNow: "Update Now",
+  downloading: "Downloading",
+  updateReady: "Update is ready. Restart to apply it.",
+  updateInstalling: "Restarting to install the update...",
+  updateInstallVerified: "Simulated install call was verified. Dev mode will not restart; a packaged app will quit and install the update.",
+  later: "Later",
+  restartNow: "Restart Now",
+  close: "Close"
 };
 
 const DEFAULT_FORM = {
@@ -552,12 +323,6 @@ export function App() {
   const [isCopyingDiagnostics, setIsCopyingDiagnostics] = useState(false);
   const [isCreateProfileOpen, setIsCreateProfileOpen] = useState(false);
   const [isEnvironmentOpen, setIsEnvironmentOpen] = useState(false);
-  const [language, setLanguage] = useState<Language>(() => {
-    const stored = window.localStorage.getItem("codex-profile-manager-language");
-    if (stored === "zh" || stored === "en" || stored === "ru") return stored;
-    const browserLanguage = window.navigator.language.toLowerCase();
-    return browserLanguage.startsWith("zh") ? "zh" : browserLanguage.startsWith("ru") ? "ru" : "en";
-  });
   const [providerTest, setProviderTest] = useState<ProviderTestResult | null>(null);
   const [editProviderTest, setEditProviderTest] = useState<ProviderTestResult | null>(null);
   const [providerModels, setProviderModels] = useState<ProviderModelsResult | null>(null);
@@ -592,8 +357,7 @@ export function App() {
   const currentStepIndex = WIZARD_STEPS.findIndex((step) => step === wizardStep);
   const canGoBack = currentStepIndex > 0;
   const canGoNext = currentStepIndex < WIZARD_STEPS.length - 1 && isCurrentStepValid(wizardStep, form, subscriptionStatus);
-  const t = TEXT[language];
-  const languageText = (zh: string, en: string, ru: string): string => language === "zh" ? zh : language === "ru" ? ru : en;
+  const t = TEXT;
   const runningProfiles = useMemo(
     () => activeProfiles.filter((profile) => runtimeByProfileId.get(profile.id)?.status === "running"),
     [activeProfiles, runtimeByProfileId]
@@ -634,12 +398,11 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    window.localStorage.setItem("codex-profile-manager-language", language);
-    void window.codexProfileManager.setLanguage(language);
-    void window.codexProfileManager.getAnnouncement(language)
+    void window.codexProfileManager.setLanguage("en");
+    void window.codexProfileManager.getAnnouncement("en")
       .then((result) => setAnnouncement(result.item))
       .catch(() => setAnnouncement(null));
-  }, [language]);
+  }, []);
 
   useEffect(() => {
     if (hasCheckedForUpdatesOnLaunch.current) return;
@@ -708,7 +471,7 @@ export function App() {
             setSubscriptionReauthorization(null);
             setSubscriptionReauthorizationStatus(null);
             setSubscriptionReauthorizationProfileId(null);
-            showToast(status.error || languageText("重新授权未完成，请重试。", "Reauthorization did not complete. Try again.", "Повторная авторизация не завершена. Повторите попытку."));
+            showToast(status.error || "Reauthorization did not complete. Try again.");
             return;
           }
           const targetProfileId = subscriptionReauthorizationProfileId;
@@ -721,7 +484,7 @@ export function App() {
               });
               await refresh();
               setSelectedProfileId(result.profile.id);
-              showToast(languageText(`已更新 ${result.profile.name} 的订阅授权，请重新打开 Profile。`, `Updated ${result.profile.name}'s subscription authorization. Reopen the Profile to apply it.`, `Авторизация подписки профиля ${result.profile.name} обновлена. Откройте профиль заново.`));
+              showToast(`Updated ${result.profile.name}'s subscription authorization. Reopen the Profile to apply it.`);
               setSubscriptionReauthorization(null);
               setSubscriptionReauthorizationStatus(null);
               setSubscriptionReauthorizationProfileId(null);
@@ -731,7 +494,7 @@ export function App() {
               setSubscriptionReauthorization(null);
               setSubscriptionReauthorizationStatus(null);
               setSubscriptionReauthorizationProfileId(null);
-              showToast(error instanceof Error ? error.message : languageText("重新授权失败，请重试。", "Subscription reauthorization failed. Try again.", "Не удалось повторно авторизовать подписку. Повторите попытку."));
+              showToast(error instanceof Error ? error.message : "Subscription reauthorization failed. Try again.");
             }
           }
         })
@@ -739,12 +502,12 @@ export function App() {
           setSubscriptionReauthorization(null);
           setSubscriptionReauthorizationStatus(null);
           setSubscriptionReauthorizationProfileId(null);
-          showToast(error instanceof Error ? error.message : languageText("重新授权失败，请重试。", "Subscription reauthorization failed. Try again.", "Не удалось повторно авторизовать подписку. Повторите попытку."));
+          showToast(error instanceof Error ? error.message : "Subscription reauthorization failed. Try again.");
         });
     }, subscriptionReauthorizationStatus.pollIntervalMs);
 
     return () => window.clearTimeout(timeout);
-  }, [language, subscriptionReauthorization, subscriptionReauthorizationProfileId, subscriptionReauthorizationStatus]);
+  }, [subscriptionReauthorization, subscriptionReauthorizationProfileId, subscriptionReauthorizationStatus]);
 
   function showToast(nextMessage: string) {
     setToastMessage(nextMessage);
@@ -859,8 +622,8 @@ export function App() {
       setProviderTest({
         status: "unknown_error",
         ok: false,
-        summary: languageText("连接测试失败", "Provider test failed", "Проверка соединения не пройдена"),
-        details: error instanceof Error ? error.message : languageText("未知连接测试错误。", "Unknown provider test error.", "Неизвестная ошибка проверки соединения."),
+        summary: "Provider test failed",
+        details: error instanceof Error ? error.message : "Unknown provider test error.",
         testedModelsEndpoint: false,
         testedResponsesEndpoint: false
       });
@@ -884,8 +647,8 @@ export function App() {
       setProviderModels({
         status: "unknown_error",
         ok: false,
-        summary: languageText("获取模型列表失败", "Model list failed", "Не удалось получить список моделей"),
-        details: error instanceof Error ? error.message : languageText("未知模型列表错误。", "Unknown model list error.", "Неизвестная ошибка получения списка моделей."),
+        summary: "Model list failed",
+        details: error instanceof Error ? error.message : "Unknown model list error.",
         models: []
       });
     } finally {
@@ -911,8 +674,8 @@ export function App() {
       setEditProviderTest({
         status: "unknown_error",
         ok: false,
-        summary: languageText("连接测试失败", "Provider test failed", "Проверка соединения не пройдена"),
-        details: error instanceof Error ? error.message : languageText("未知连接测试错误。", "Unknown provider test error.", "Неизвестная ошибка проверки соединения."),
+        summary: "Provider test failed",
+        details: error instanceof Error ? error.message : "Unknown provider test error.",
         testedModelsEndpoint: false,
         testedResponsesEndpoint: false
       });
@@ -938,8 +701,8 @@ export function App() {
       setEditProviderModels({
         status: "unknown_error",
         ok: false,
-        summary: languageText("获取模型列表失败", "Model list failed", "Не удалось получить список моделей"),
-        details: error instanceof Error ? error.message : languageText("未知模型列表错误。", "Unknown model list error.", "Неизвестная ошибка получения списка моделей."),
+        summary: "Model list failed",
+        details: error instanceof Error ? error.message : "Unknown model list error.",
         models: []
       });
     } finally {
@@ -951,37 +714,29 @@ export function App() {
     if (!selectedProfile) return;
     try {
       const result = await window.codexProfileManager.openProfile(selectedProfile.id);
-      showToast(languageText(
-        result.pid ? `已打开 ${selectedProfile.name}，进程号 ${result.pid}。` : `已打开 ${selectedProfile.name}。`,
-        result.pid ? `Launched ${selectedProfile.name} with PID ${result.pid}.` : `Launched ${selectedProfile.name}.`,
-        result.pid ? `Профиль ${selectedProfile.name} открыт, PID: ${result.pid}.` : `Профиль ${selectedProfile.name} открыт.`
-      ));
+      showToast(result.pid ? `Launched ${selectedProfile.name} with PID ${result.pid}.` : `Launched ${selectedProfile.name}.`);
       window.setTimeout(() => void refresh(), 1200);
     } catch (error) {
-      showToast(error instanceof Error ? error.message : languageText("打开失败。", "Failed to open profile.", "Не удалось открыть профиль."));
+      showToast(error instanceof Error ? error.message : "Failed to open profile.");
     }
   }
 
   async function deleteSelectedProfile() {
     if (!selectedProfile) return;
-    const confirmed = window.confirm(languageText(
-      `要从列表中移除“${selectedProfile.name}”吗？本地文件会保留。`,
-      `Remove "${selectedProfile.name}" from the dashboard? Profile files will be kept on disk.`,
-      `从列表中移除“${selectedProfile.name}”吗？本地文件会保留。`
-    ));
+    const confirmed = window.confirm(`Remove "${selectedProfile.name}" from the dashboard? Profile files will be kept on disk.`);
     if (!confirmed) return;
 
     await window.codexProfileManager.deleteProfile(selectedProfile.id);
     setSelectedProfileId(null);
     setActiveView("dashboard");
-    showToast(languageText(`已从列表中移除 ${selectedProfile.name}，本地文件已保留。`, `Removed ${selectedProfile.name} from the dashboard. Files were kept on disk.`, `Профиль ${selectedProfile.name} убран из списка. Файлы сохранены на диске.`));
+    showToast(`Removed ${selectedProfile.name} from the dashboard. Files were kept on disk.`);
     await refresh();
   }
 
   async function restoreSelectedProfile() {
     if (!selectedProfile) return;
     await window.codexProfileManager.restoreProfile(selectedProfile.id);
-    showToast(languageText(`已恢复 ${selectedProfile.name}。`, `Restored ${selectedProfile.name}.`, `Профиль ${selectedProfile.name} восстановлен.`));
+    showToast(`Restored ${selectedProfile.name}.`);
     await refresh();
   }
 
@@ -1018,9 +773,9 @@ export function App() {
       await refresh();
       setSelectedProfileId(result.profile.id);
       setEditForm((current) => ({ ...current, apiKey: "", iconBackgroundColor: getProfileColor(result.profile) }));
-      showToast(languageText(`已保存 ${result.profile.name}，配置和启动器已更新。`, `Updated ${result.profile.name}. Config and launcher were regenerated.`, `Профиль ${result.profile.name} сохранён. Конфигурация и ярлык обновлены.`));
+      showToast(`Updated ${result.profile.name}. Config and launcher were regenerated.`);
     } catch (error) {
-      showToast(error instanceof Error ? error.message : languageText("保存失败。", "Failed to update profile.", "Не удалось сохранить профиль."));
+      showToast(error instanceof Error ? error.message : "Failed to update profile.");
     } finally {
       setIsUpdatingProfile(false);
     }
@@ -1038,7 +793,7 @@ export function App() {
       setSubscriptionReauthorizationStatus({ id: session.id, expiresAt: session.expiresAt, pollIntervalMs: session.pollIntervalMs, state: session.state });
       await window.codexProfileManager.openExternalUrl(session.authorizationUrl);
     } catch (error) {
-      showToast(error instanceof Error ? error.message : languageText("无法开始重新授权。", "Could not start reauthorization.", "Не удалось начать повторную авторизацию."));
+      showToast(error instanceof Error ? error.message : "Could not start reauthorization.");
     } finally {
       setIsStartingSubscriptionReauthorization(false);
     }
@@ -1108,11 +863,7 @@ export function App() {
       releaseName: "v" + bumpPatchVersion(currentVersion),
       releaseUrl: appInfo?.releasesUrl,
       publishedAt: new Date().toISOString(),
-      changelog: languageText(
-        "- 模拟发现一个新版本。\n- 立即更新按钮会进入应用内下载流程。",
-        "- Simulated a newer release.\n- The update button runs the in-app download flow.",
-        "- Найдена новая версия (симуляция).\n- Кнопка обновления запускает загрузку внутри приложения."
-      )
+      changelog: "- Simulated a newer release.\n- The update button runs the in-app download flow."
     });
     setUpdateEvent(null);
     setDismissedUpdatePromptVersion(null);
@@ -1126,6 +877,10 @@ export function App() {
   }
 
   async function downloadUpdate() {
+    if (updateCheck?.manualDownload) {
+      await openExternalUrl(updateCheck.releaseUrl ?? appInfo?.downloadsUrl);
+      return;
+    }
     setUpdateEvent({ state: "downloading", progress: 0, version: updateCheck?.latestVersion ?? undefined });
     await window.codexProfileManager.downloadUpdate();
   }
@@ -1153,14 +908,14 @@ export function App() {
   }
 
   async function restoreBackup(backup: ConfigBackupInfo) {
-    const confirmed = window.confirm(`Restore this config backup from ${new Date(backup.createdAt).toLocaleString()}? Current config.toml will be backed up first.`);
+    const confirmed = window.confirm(`Restore this config backup from ${new Date(backup.createdAt).toLocaleString("en-US")}? Current config.toml will be backed up first.`);
     if (!confirmed) return;
 
     await window.codexProfileManager.restoreConfigBackup({
       profileId: backup.profileId,
       backupPath: backup.backupPath
     });
-    showToast(languageText("配置备份已恢复。重启该 Codex Profile 后生效。", "Config backup restored. Restart this Codex profile for the restored config to take effect.", "Резервная копия восстановлена. Перезапустите профиль, чтобы применить конфигурацию."));
+    showToast("Config backup restored. Restart this Codex profile for the restored config to take effect.");
     setConfigBackups(await window.codexProfileManager.listConfigBackups(backup.profileId));
   }
 
@@ -1244,12 +999,10 @@ export function App() {
             appInfo={appInfo}
             isCheckingUpdates={isCheckingUpdates}
             isRefreshing={isRefreshing}
-            language={language}
             environment={environment}
             settingsTab={settingsTab}
             t={t}
             updateCheck={updateCheck}
-            onChangeLanguage={setLanguage}
             onCheckForUpdates={() => void checkForUpdates({ openModal: true })}
             onClearUpdateSimulation={clearUpdateSimulation}
             onOpenExternal={(url) => void openExternalUrl(url)}
@@ -1462,7 +1215,7 @@ export function App() {
                     <PathRow label="Provider" value={`${selectedProfile.provider.displayName} (${selectedProfile.provider.wireApi})`} />
                     <PathRow label="Base URL" value={selectedProfile.provider.baseUrl ?? "Official OpenAI"} />
                     <PathRow label="Env key" value={selectedProfile.provider.envKeyName} />
-                    <PathRow label="Last launched" value={selectedProfile.launch.lastLaunchedAt ? new Date(selectedProfile.launch.lastLaunchedAt).toLocaleString() : t.never} />
+                    <PathRow label="Last launched" value={selectedProfile.launch.lastLaunchedAt ? new Date(selectedProfile.launch.lastLaunchedAt).toLocaleString("en-US") : t.never} />
                     <PathRow label="Runtime" value={runtimeStatuses.find((item) => item.profileId === selectedProfile.id)?.detail ?? t.notChecked} />
                   </div>
                   <div className="backup-list">
@@ -1473,7 +1226,7 @@ export function App() {
                       configBackups.slice(0, 3).map((backup) => (
                         <div className="backup-row" key={backup.backupPath}>
                           <div>
-                            <strong>{new Date(backup.createdAt).toLocaleString()}</strong>
+                            <strong>{new Date(backup.createdAt).toLocaleString("en-US")}</strong>
                             <p>{backup.reason}</p>
                           </div>
                           <div className="backup-actions">
@@ -1740,7 +1493,7 @@ function UpdateModal({
         </header>
         <div className="update-modal-body">
           <strong className="update-version">v{latestVersion}</strong>
-          <p>{t.updateModalCurrent} v{updateCheck.currentVersion}，{t.updateModalAvailable}</p>
+          <p>{t.updateModalCurrent} v{updateCheck.currentVersion}. {t.updateModalAvailable}</p>
           {isDownloading ? (
             <div className="download-progress">
               <div><span style={{ width: `${progress}%` }} /></div>
@@ -1795,7 +1548,7 @@ function UpdateModal({
               <button className="button secondary" onClick={onSkip} type="button">{t.skipVersion}</button>
               <button className="button primary" onClick={onDownload} type="button">
                 <Download size={15} />
-                {t.updateNow}
+                {updateCheck.manualDownload ? "Open GitHub Release" : t.updateNow}
               </button>
             </>
           )}
@@ -1884,8 +1637,6 @@ function SettingsPage({
   environment,
   isCheckingUpdates,
   isRefreshing,
-  language,
-  onChangeLanguage,
   onCheckForUpdates,
   onClearUpdateSimulation,
   onOpenExternal,
@@ -1901,8 +1652,6 @@ function SettingsPage({
   environment: EnvironmentReport | null;
   isCheckingUpdates: boolean;
   isRefreshing: boolean;
-  language: Language;
-  onChangeLanguage: (language: Language) => void;
   onCheckForUpdates: () => void;
   onClearUpdateSimulation: () => void;
   onOpenExternal: (url: string | undefined) => void;
@@ -1937,24 +1686,6 @@ function SettingsPage({
             <div>
               <h3>{t.general}</h3>
               <p>{t.settingsSubtitle}</p>
-            </div>
-          </div>
-          <div className="settings-row">
-            <div>
-              <strong>{t.language}</strong>
-              <p>{language === "zh" ? t.chinese : language === "ru" ? t.russian : t.english}</p>
-            </div>
-            <div className="segmented-control">
-              <button className={language === "zh" ? "selected" : ""} onClick={() => onChangeLanguage("zh")} type="button">
-                <Languages size={14} />
-                {t.chinese}
-              </button>
-              <button className={language === "en" ? "selected" : ""} onClick={() => onChangeLanguage("en")} type="button">
-                {t.english}
-              </button>
-              <button className={language === "ru" ? "selected" : ""} onClick={() => onChangeLanguage("ru")} type="button">
-                {t.russian}
-              </button>
             </div>
           </div>
           <div className="settings-row diagnostics-settings-row">
@@ -2062,7 +1793,7 @@ function AboutPage({
       <section className="about-link-grid">
         <AboutCard icon={<User size={22} />} label={t.author} note={appInfo?.author ?? t.authorNote} onClick={() => onOpenExternal(appInfo?.authorUrl)} />
         <AboutCard icon={<Github size={22} />} label={t.repository} note={t.repositoryNote} onClick={() => onOpenExternal(appInfo?.repositoryUrl)} />
-        <AboutCard icon={<Heart size={22} />} label={t.sponsor} note={t.sponsorNote} tone="warm" onClick={() => onOpenExternal(appInfo?.sponsorUrl)} />
+        <AboutCard icon={<DownloadCloud size={22} />} label={t.downloads} note={t.downloadsNote} tone="warm" onClick={() => onOpenExternal(appInfo?.downloadsUrl)} />
         <AboutCard icon={<MessageSquare size={22} />} label={t.feedback} note={t.feedbackNote} onClick={() => onOpenExternal(appInfo?.issuesUrl)} />
       </section>
 
@@ -2070,7 +1801,7 @@ function AboutPage({
         <div className="panel-heading">
           <div>
             <h3>{t.releaseNotes}</h3>
-            {updateCheck?.publishedAt ? <p>{new Date(updateCheck.publishedAt).toLocaleDateString()}</p> : null}
+            {updateCheck?.publishedAt ? <p>{new Date(updateCheck.publishedAt).toLocaleDateString("en-US")}</p> : null}
           </div>
           {updateCheck?.releaseName ? <span className="badge">{updateCheck.releaseName}</span> : null}
         </div>
@@ -2566,7 +2297,7 @@ function HistorySyncOptions({
             <HistorySourceOption
               checked={selectedSources.includes(profile.id)}
               color={getProfileColor(profile)}
-              description={`${profile.provider.displayName} · ${t.syncHistoryProfileSourceDesc}`}
+              description={`${profile.provider.displayName} - ${t.syncHistoryProfileSourceDesc}`}
               key={profile.id}
               title={profile.name}
               onToggle={() => toggleSource(profile.id)}
@@ -2702,7 +2433,7 @@ function ProviderTestBox({ providerTest, t }: { providerTest: ProviderTestResult
 
 function RuntimeBadge({ runtime, t }: { runtime?: ProfileRuntimeInfo; t: Record<string, string> }) {
   const status = runtime?.status ?? "unknown";
-  const label = status === "running" ? `${t.runtimeRunning}${runtime?.pid ? `：${runtime.pid}` : ""}` : status === "not_running" ? t.runtimeNotRunning : t.runtimeUnknown;
+  const label = status === "running" ? `${t.runtimeRunning}${runtime?.pid ? `: ${runtime.pid}` : ""}` : status === "not_running" ? t.runtimeNotRunning : t.runtimeUnknown;
   return <span className={`runtime-badge ${status}`}>{label}</span>;
 }
 
