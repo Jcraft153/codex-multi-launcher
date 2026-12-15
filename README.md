@@ -1,20 +1,14 @@
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-# Codex Multi Launcher
+# Codex Multi Launcher — Windows 11 Compatibility Fork
 
-**Codex Multi Launcher (Codex 多开助手)** is a desktop profile manager for running multiple isolated Codex / ChatGPT windows on macOS and Windows. Each profile can use a separate ChatGPT account, API key, Base URL, model, app data directory, and selected conversation history.
+Jcraft153 maintains this fork of JqyModi’s Codex Multi Launcher solely for Windows 11 compatibility. The suffix `-win.1` marks the first Windows revision of an upstream version.
 
-[![Latest release](https://img.shields.io/github/v/release/JqyModi/codex-multi-launcher?display_name=tag)](https://github.com/JqyModi/codex-multi-launcher/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/JqyModi/codex-multi-launcher/total)](https://github.com/JqyModi/codex-multi-launcher/releases)
-[![Issues](https://img.shields.io/github/issues/JqyModi/codex-multi-launcher)](https://github.com/JqyModi/codex-multi-launcher/issues)
+Run multiple Codex / ChatGPT windows side by side on Windows 11. Each profile has its own account, API settings, model and conversation history.
 
-- [Product website](https://jqymodi.github.io/codex-multi-launcher/)
-- [Download the latest release](https://github.com/JqyModi/codex-multi-launcher/releases/latest)
-- [User guide](https://jqymodi.github.io/codex-multi-launcher/manual.html)
-- [Subscription service guide](https://jqymodi.github.io/codex-multi-launcher/subscription.html)
-- [Report an issue](https://github.com/JqyModi/codex-multi-launcher/issues)
+[Download the Windows 11 x64 installer](https://github.com/Jcraft153/codex-multi-launcher/releases) · [Source code](https://github.com/Jcraft153/codex-multi-launcher/tree/jcraft/win-upd) · [User guide in Chinese](docs/USER_MANUAL.md) · [Report a compatibility issue](https://github.com/Jcraft153/codex-multi-launcher/issues)
 
-![Codex Multi Launcher dashboard](https://raw.githubusercontent.com/JqyModi/codex-multi-launcher/main/user-manual-assets/01-dashboard.png)
+![Codex Multi Launcher dashboard](docs/user-manual-assets/01-dashboard.png)
 
 ## Why
 
@@ -41,16 +35,6 @@ Codex Multi Launcher turns those workflows into a guided desktop interface.
 - Encrypt API keys locally and exclude them from diagnostics.
 - Preserve Codex global state, project lists, and conversation history across restarts.
 
-## Platform Support
-
-| Platform | Packages | Distribution status |
-| --- | --- | --- |
-| macOS Apple Silicon | arm64 and universal | Developer ID signed and notarized |
-| macOS Intel | x64 and universal | Developer ID signed and notarized |
-| Windows x64 | installer and portable | Available; currently unsigned |
-
-Download packages from the [latest release](https://github.com/JqyModi/codex-multi-launcher/releases/latest).
-
 ## Authentication Modes
 
 ### ChatGPT account
@@ -63,7 +47,7 @@ Supports the official OpenAI API and third-party endpoints that implement the Re
 
 ### Subscription service
 
-Creates a ready-to-use profile after the user completes browser-based registration, purchase, and device authorization. No Base URL or API key needs to be entered manually. See the [step-by-step guide](https://jqymodi.github.io/codex-multi-launcher/subscription.html).
+Creates a ready-to-use profile after the user completes browser-based registration, purchase, and device authorization. No Base URL or API key needs to be entered manually. See the [step-by-step guide](docs/subscription-service-guide.zh-CN.md).
 
 ## Conversation History Sync
 
@@ -93,7 +77,6 @@ npm run verify:e2e
 Build packages:
 
 ```bash
-npm run package:mac:arm64
 npm run package:win:x64
 ```
 
@@ -119,7 +102,7 @@ Please do not include API keys, account cookies, or private conversation content
 
 ## Feedback
 
-Use [GitHub Issues](https://github.com/JqyModi/codex-multi-launcher/issues) for bug reports and feature requests. Helpful reports include the app version, operating system, Codex / ChatGPT version, profile authentication mode, reproduction steps, and diagnostics copied from the app.
+Use [GitHub Issues](https://github.com/Jcraft153/codex-multi-launcher/issues) for Windows 11 compatibility reports. Helpful reports include the app version, operating system, Codex / ChatGPT version, profile authentication mode, reproduction steps, and diagnostics copied from the app.
 
 ## Disclaimer
 

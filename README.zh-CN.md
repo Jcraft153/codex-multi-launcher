@@ -1,20 +1,14 @@
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-# Codex Multi Launcher（Codex 多开助手）
+# Codex 多开助手（Windows 11 兼容性分支）
 
-**Codex 多开助手**是一款支持 macOS 和 Windows 的 Codex / ChatGPT 桌面多开与配置管理工具。每个配置都可以使用独立的 ChatGPT 账号、API Key、接口地址、模型、应用数据和指定历史对话。
+Jcraft153 基于 JqyModi 的 Codex Multi Launcher 创建了这个分支，仅维护 Windows 11 兼容性。版本号中的 `-win.1` 表示基于对应上游版本发布的第一个 Windows 修订版。
 
-[![最新版本](https://img.shields.io/github/v/release/JqyModi/codex-multi-launcher?display_name=tag)](https://github.com/JqyModi/codex-multi-launcher/releases/latest)
-[![累计下载](https://img.shields.io/github/downloads/JqyModi/codex-multi-launcher/total)](https://github.com/JqyModi/codex-multi-launcher/releases)
-[![问题反馈](https://img.shields.io/github/issues/JqyModi/codex-multi-launcher)](https://github.com/JqyModi/codex-multi-launcher/issues)
+在 Windows 11 上同时运行多个 Codex / ChatGPT 窗口，每个窗口都可以使用独立的账号、API Key、模型和对话记录。
 
-- [产品官网](https://jqymodi.github.io/codex-multi-launcher/)
-- [下载最新版](https://github.com/JqyModi/codex-multi-launcher/releases/latest)
-- [查看用户手册](https://jqymodi.github.io/codex-multi-launcher/manual.html)
-- [订阅服务图文教程](https://jqymodi.github.io/codex-multi-launcher/subscription.html)
-- [反馈问题](https://github.com/JqyModi/codex-multi-launcher/issues)
+[下载 Windows 11 x64 安装程序](https://github.com/Jcraft153/codex-multi-launcher/releases) · [源代码](https://github.com/Jcraft153/codex-multi-launcher/tree/jcraft/win-upd) · [用户手册](docs/USER_MANUAL.md) · [反馈兼容性问题](https://github.com/Jcraft153/codex-multi-launcher/issues)
 
-![Codex 多开助手工作台](https://raw.githubusercontent.com/JqyModi/codex-multi-launcher/main/user-manual-assets/01-dashboard.png)
+![多开助手工作台](docs/user-manual-assets/01-dashboard.png)
 
 ## 为什么需要它
 
@@ -41,21 +35,11 @@ Codex 多开助手将这些操作整理成了可视化创建流程。
 - API Key 本地加密保存，不进入诊断信息。
 - 保留 Codex 全局状态、新增项目和历史对话，重启后不会被重复初始化。
 
-## 系统支持
-
-| 系统 | 安装包 | 发布状态 |
-| --- | --- | --- |
-| macOS Apple Silicon | arm64、universal | 已使用 Developer ID 签名并完成 Apple 公证 |
-| macOS Intel | x64、universal | 已使用 Developer ID 签名并完成 Apple 公证 |
-| Windows x64 | 安装版、便携版 | 已提供，当前暂未签名 |
-
-请从 [Latest Release](https://github.com/JqyModi/codex-multi-launcher/releases/latest) 下载适合当前设备的版本。
-
 ## 三种使用方式
 
 ### 订阅服务
 
-在浏览器完成注册、购买和设备授权后，自动创建可直接使用的 Profile，无需手动填写接口地址或 API Key。完整流程见[订阅服务图文教程](https://jqymodi.github.io/codex-multi-launcher/subscription.html)。
+在浏览器完成注册、购买和设备授权后，自动创建可直接使用的 Profile，无需手动填写接口地址或 API Key。完整流程见[订阅服务图文教程](docs/subscription-service-guide.zh-CN.md)。
 
 ### ChatGPT 账号登录
 
@@ -93,7 +77,6 @@ npm run verify:e2e
 构建安装包：
 
 ```bash
-npm run package:mac:arm64
 npm run package:win:x64
 ```
 
@@ -120,7 +103,7 @@ npm run package:win:x64
 
 ## 问题反馈
 
-请通过 [GitHub Issues](https://github.com/JqyModi/codex-multi-launcher/issues) 反馈 Bug 和功能建议。建议附带应用版本、操作系统、Codex / ChatGPT 版本、登录方式、复现步骤和 App 内复制的诊断信息。
+请通过 [GitHub Issues](https://github.com/Jcraft153/codex-multi-launcher/issues) 反馈 Windows 11 兼容性问题。建议附带应用版本、操作系统、Codex / ChatGPT 版本、登录方式、复现步骤和 App 内复制的诊断信息。
 
 ## 声明
 
