@@ -1,0 +1,82 @@
+name: Bug report
+description: Report a Windows 11 issue with installation, profile creation, provider testing or startup.
+title: "[Bug] "
+labels:
+  - feedback
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Codex Multi Launcher. Please leave API keys and other secrets out of your report.
+
+  - type: input
+    id: windows-version
+    attributes:
+      label: Windows version
+      placeholder: "Example: Windows 11 24H2"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: chip
+    attributes:
+      label: Processor
+      options:
+        - AMD
+        - Intel
+        - Other or unknown
+    validations:
+      required: true
+
+  - type: input
+    id: codex-version
+    attributes:
+      label: Codex app version
+      placeholder: "Enter unknown if you are unsure"
+    validations:
+      required: true
+
+  - type: input
+    id: provider
+    attributes:
+      label: Provider name
+      placeholder: "Example: OpenAI, Su8 or a custom proxy"
+
+  - type: input
+    id: base-url
+    attributes:
+      label: Base URL
+      description: Include only the domain and path. Remove tokens and other sensitive information.
+      placeholder: "Example: https://example.com/codex/v1"
+
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      placeholder: "Example: gpt-5.2"
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong?
+      description: Describe the steps you took, what you expected and what happened instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: provider-test-error
+    attributes:
+      label: Provider test error
+      description: If the provider test failed, paste the error message here. Remove any API keys first.
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Use Copy diagnostics in the top right of the app. Review the report for sensitive information before posting.
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or additional details
+      description: Drag screenshots here. Hide private paths, API keys and account details first.

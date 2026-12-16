@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-  - name: 用户手册
+  - name: Read the Windows 11 setup guide (English README)
+    url: https://github.com/Jcraft153/codex-multi-launcher-win11#readme
+    about: Learn how to install Codex Multi Launcher and set up profiles and providers.
+  - name: 阅读中文用户手册（外部链接）
     url: https://jqymodi.github.io/codex-multi-launcher/manual.html
     about: 先查看安装、创建 Profile、配置 Provider 和常见问题说明
