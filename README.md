@@ -8,7 +8,7 @@ I may release major updates if the original repo is not updated - this was only 
 
 Run multiple Codex / ChatGPT windows side by side on Windows 11. Each profile has its own account, API settings, model and conversation history.
 
-[Download the Windows 11 x64 installer](https://github.com/Jcraft153/codex-multi-launcher/releases) · [Source code](https://github.com/Jcraft153/codex-multi-launcher/tree/jcraft/win-upd) · [User guide in Chinese](https://github.com/Jcraft153/codex-multi-launcher/blob/jcraft/win-upd/docs/USER_MANUAL.md) · [Report a compatibility issue](https://github.com/Jcraft153/codex-multi-launcher/issues)
+[Download the Windows 11 x64 installer](https://github.com/Jcraft153/codex-multi-launcher/releases) · [Source code](https://github.com/Jcraft153/codex-multi-launcher/tree/jcraft/win-upd) · [Windows 11 user manual (English)](WINDOWS_GUIDE.md) · [中文用户手册](https://jqymodi.github.io/codex-multi-launcher/manual.html) · [Report a compatibility issue](https://github.com/Jcraft153/codex-multi-launcher/issues)
 
 ![Codex Multi Launcher dashboard](user-manual-assets/01-dashboard.png)
 
